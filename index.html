@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timber Peak: the wooden cube puzzle</title>
+<meta name="description" content="Timber Peak is a 3D wooden cube puzzle. Follow the arrows, slide out every block and climb 100 levels from the Woodlands to Aurora Reach. Coming soon to the App Store and Google Play.">
+<link rel="canonical" href="https://timberpeak.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Timber Peak">
+<meta property="og:title" content="Timber Peak: the wooden cube puzzle">
+<meta property="og:description" content="Timber Peak is a 3D wooden cube puzzle. Follow the arrows, slide out every block and climb 100 levels from the Woodlands to Aurora Reach. Coming soon to the App Store and Google Play.">
+<meta property="og:url" content="https://timberpeak.app/">
+<meta property="og:image" content="https://timberpeak.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1c8cf0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>.flat .left,.flat .trail,.flat #play,.flat #again{display:none}</style>
+<script>addEventListener('error', () => document.documentElement.classList.add('flat'));</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#43200c;--soft:#7a4a2a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1b1458;color:var(--ink);font:700 18px/1.5 Nunito,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,.btn,.left,.trail{font-family:Fredoka,"Arial Rounded MT Bold","Trebuchet MS",sans-serif}
+p{margin:0}a{color:inherit}canvas{display:block}
+#sky,#view{position:fixed;inset:0;width:100%;height:100lvh}
+#sky{background:linear-gradient(#1c8cf0,#c9efff)}
+:focus-visible{outline:4px solid #fff;outline-offset:3px;border-radius:14px}
+
+header{position:fixed;z-index:6;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(3vw,16px);pointer-events:none}
+header img{width:46px;height:46px;border-radius:13px;box-shadow:0 4px 0 #0003}
+.left{display:flex;align-items:center;gap:11px;padding:8px 17px;border-radius:99px;background:#3b1a0ad9;color:#fff;font-weight:600;font-size:17px;white-space:nowrap}
+.left i{width:96px;height:9px;border-radius:9px;background:#fff3;overflow:hidden}.left b{display:block;height:100%;width:0;background:#ffc935;border-radius:9px}
+
+.trail{position:fixed;z-index:6;right:max(1.4vw,10px);top:50%;translate:0 -50%;display:flex;flex-direction:column-reverse;gap:6px}
+.trail a{display:grid;place-items:center;width:44px;height:44px;text-decoration:none;color:#fff;font-weight:700;font-size:16px}
+.trail span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#7d95cf;border:3px solid #fff6da;box-shadow:0 3px 0 #0004;transition:scale .25s,background .25s}
+.trail .past span{background:#5cc721}.trail .on span{background:#f0932f;scale:1.28}
+
+section{position:relative;z-index:2;min-height:130svh;padding:0 max(7vw,18px);display:flex;align-items:center}
+.hero{min-height:100svh;flex-direction:column;justify-content:space-between;text-align:center;padding-top:76px;padding-bottom:30px}
+/* The game's own logo: same letters, colours and tilt as its title screen */
+h1{margin:0;display:inline-flex;flex-direction:column;align-items:center;rotate:-5deg;font-weight:700;font-size:clamp(76px,min(21vw,15.5svh),168px);line-height:.81;letter-spacing:-.034em;color:#fff8de;-webkit-text-stroke:.15em #4c281c;paint-order:stroke fill;filter:drop-shadow(0 .053em #4c281c) drop-shadow(0 .1em 0 #23619055)}
+h1 span{position:relative;z-index:1;text-shadow:0 .0375em #e6ac59}
+h1 b{font-size:1.19em;letter-spacing:-.042em;color:#ffce39}
+.hero p{margin:30px auto 0;text-wrap:balance;font-weight:800;font-size:clamp(18px,2.2vw,23px);color:#fff;text-shadow:0 2px 0 #0b57a4,0 0 14px #0b57a499}
+.go{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:54px;padding:8px 26px 11px;border:0;border-radius:20px;background:linear-gradient(#93e23c,#5cc721);box-shadow:inset 0 3px 0 #c9f58b,0 6px 0 #37890e;color:#fff;font-weight:700;font-size:20px;text-shadow:0 2px 0 #37890e;cursor:pointer}
+.btn:hover{filter:brightness(1.06)}.btn:active{translate:0 4px;box-shadow:inset 0 3px 0 #c9f58b,0 2px 0 #37890e}
+.stores{display:flex;justify-content:center;gap:12px}
+.store{display:flex;align-items:center;gap:10px;min-height:54px;padding:7px 18px 9px 14px;border-radius:18px;background:#fff;color:#2b1608;box-shadow:0 6px 0 #0003;text-align:left;font:600 19px/1.05 Fredoka,"Trebuchet MS",sans-serif;white-space:nowrap}
+.store svg{width:27px;height:27px;flex:none}.store small{display:block;font:800 13px/1.2 Nunito,"Trebuchet MS",sans-serif;color:var(--soft)}
+.more{display:inline-block;margin:4px 0 18px;padding:7px 18px 8px;border-radius:99px;background:#ffce39;box-shadow:0 4px 0 #d99a12;font:600 20px/1.2 Fredoka,"Trebuchet MS",sans-serif;color:var(--ink)}
+.top .store{background:#43200c;color:#fff;box-shadow:0 5px 0 #0002}.top .store small{color:#ffe3a6}
+
+.sign{width:min(440px,100%);padding:14px 30px 32px;border-radius:36px;background:#fff8e6;border:9px solid #f2a043;box-shadow:inset 0 5px 0 #ffe3a6,0 9px 0 #a4531a,0 26px 40px #0004}
+.sign canvas{width:100%;height:158px}
+.r{justify-content:flex-end}.r .sign{margin-right:44px}
+h2{font-size:clamp(32px,4.4vw,46px);line-height:1.05;margin:0 0 10px;font-weight:700;text-wrap:balance}
+.sign p{color:var(--soft)}
+.top{min-height:125svh;flex-direction:column;justify-content:flex-end;text-align:center;color:#fff;padding-bottom:34px;gap:16px}
+.top .sign{width:min(560px,100%);padding:24px 26px 14px;color:var(--ink)}.top .go{margin-top:18px}
+.top ul{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;margin:14px 0 0;padding:0;list-style:none;font-size:16px}
+.top li a{display:inline-block;padding:10px 0;min-height:44px}
+@media(max-width:760px){section{min-height:118svh;align-items:flex-end;padding-bottom:12svh;padding-right:62px}.hero,.top{padding-inline:18px;align-items:center}.r .sign{margin:0}.sign{padding:16px 20px 22px;border-width:7px;border-radius:30px}.sign canvas{display:none}.sign p{font-size:17px}.btn{font-size:18px;min-height:50px;padding-inline:20px}.go{gap:16px}.stores{gap:8px}.store{font-size:17px;padding:6px 13px 8px 10px;gap:7px;min-height:50px}.top .sign{padding-inline:12px}.hero p{max-width:min(22ch,calc(100vw - 120px));margin-top:26px}.trail{right:4px;gap:0;transition:opacity .3s}.trail.end{opacity:0;visibility:hidden}}
+@media(max-width:380px){.store{font-size:16px;padding:6px 9px 8px 8px;gap:6px}.store svg{width:22px;height:22px}.store small{font-size:12px}.top .sign{padding-inline:8px;border-width:6px}.stores{gap:6px}}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<canvas id="view" aria-label="A wooden cube comes apart as you climb from a meadow to a starry summit"></canvas>
+<header><img src="icon.jpg" alt="Timber Peak" width="46" height="46"><div class="left"><span id="left"></span><i><b id="bar"></b></i></div></header>
+<nav class="trail" aria-label="The trail" id="trail"></nav>
+
+<main>
+<section class="hero" id="start">
+  <div><h1><span>Timber</span> <b>Peak</b></h1><p>Scroll to climb. The cube solves itself on the way up.</p></div>
+  <div class="go"><button class="btn" id="play">Solve it for me</button><div class="stores"><span class="store"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.62c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.77-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.9 1.15 9.15.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.39-3.67zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.1 1.76-.96 2.8 1.01.08 2.05-.52 2.68-1.28z"/></svg><span><small>Coming soon to</small>App Store</span></span><span class="store"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d="M3.6 2.3 13.2 12l-9.6 9.7a1.6 1.6 0 0 1-.6-1.3V3.6c0-.5.2-1 .6-1.3z"/><path fill="#00f076" d="m16.6 8.6-3.4 3.4-9.6-9.7c.4-.3 1-.4 1.6-.1z"/><path fill="#ff3a44" d="m16.6 15.4-11.4 6.4c-.6.3-1.2.2-1.6-.1l9.6-9.7z"/><path fill="#ffd500" d="m20.3 10.6-3.7-2-3.4 3.4 3.4 3.4 3.7-2.1c1-.6 1-2.1 0-2.7z"/></svg><span><small>Coming soon to</small>Google Play</span></span></div></div>
+</section>
+<section id="arrows"><div class="sign"><canvas id="c1" aria-hidden="true"></canvas><h2>Every arrow is a way out</h2><p>Tap a block with a clear path and it slides off. Each one you free opens the way for the next.</p></div></section>
+<section id="turn" class="r"><div class="sign"><canvas id="c2" aria-hidden="true"></canvas><h2>Stuck? Turn the cube</h2><p>The block you need may be hiding around the back. No clock is running, so look around.</p></div></section>
+<section id="boss"><div class="sign"><canvas id="c3" aria-hidden="true"></canvas><h2>A boss on every fifth level</h2><p>Boss cubes hold a locked gold block. Beat one for the first time and earn 25 coins.</p></div></section>
+<section id="aurora" class="r"><div class="sign"><canvas id="c4" aria-hidden="true"></canvas><h2>Then the cubes get chained</h2><p>From level 51 you climb Aurora Reach. Two cubes share a chain, and linked blocks leave together.</p></div></section>
+<section class="top" id="summit"><div class="sign"><h2>100 levels to the top</h2><span class="more">More levels coming soon</span>
+  <div class="stores"><span class="store"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.62c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.77-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.9 1.15 9.15.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.39-3.67zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.1 1.76-.96 2.8 1.01.08 2.05-.52 2.68-1.28z"/></svg><span><small>Coming soon to</small>App Store</span></span><span class="store"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d="M3.6 2.3 13.2 12l-9.6 9.7a1.6 1.6 0 0 1-.6-1.3V3.6c0-.5.2-1 .6-1.3z"/><path fill="#00f076" d="m16.6 8.6-3.4 3.4-9.6-9.7c.4-.3 1-.4 1.6-.1z"/><path fill="#ff3a44" d="m16.6 15.4-11.4 6.4c-.6.3-1.2.2-1.6-.1l9.6-9.7z"/><path fill="#ffd500" d="m20.3 10.6-3.7-2-3.4 3.4 3.4 3.4 3.7-2.1c1-.6 1-2.1 0-2.7z"/></svg><span><small>Coming soon to</small>Google Play</span></span></div>
+  <div class="go"><button class="btn" id="again">Climb again</button></div>
+  <ul><li><a href="https://legal.timberpeak.app/privacy/">Privacy</a></li><li><a href="https://legal.timberpeak.app/terms/">Terms</a></li><li><a href="https://legal.timberpeak.app/support/">Support</a></li></ul>
+</div></section>
+</main>
+
+<script src="three.min.js"></script>
+<script src="engine.js?v=9ae34689"></script>
+<script>
+{
+  const { T, V, Kit, Show, clamp, smooth, mix, calm } = TP, $ = id => document.getElementById(id);
+  const stops = [...document.querySelectorAll('main section')], N = stops.length - 1, STEP = 11.5;
+  const names = ['Start', 'Follow the arrows', 'Turn the cube', 'Bosses', 'Aurora Reach', 'Summit'];
+  $('trail').innerHTML = stops.map((s, i) => `<a href="#${s.id}" aria-label="${names[i]}"><span>${i === N ? '★' : i + 1}</span></a>`).join('');
+
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 140), rig = new T.Group(), L = TP.light(scene, { area: 8.5, size: 2048 });
+  scene.add(rig); rig.add(L.d, L.d.target);
+  const side = [0, 1, -1, 1, -1, 0], X = side.map(s => s * 3.15), spots = X.map((x, i) => V(x, i * STEP - 2.75, i ? -1.2 : 0));
+
+  /* Six islands, each with its own weather */
+  const kit = new Kit(), shine = new Kit(), r = TP.rng(5);
+  const green = undefined, autumn = ['#d9541e', '#f07a26', '#ffa53a'], rose = ['#a23b8e', '#d052a0', '#f57fb8'], ice = ['#1c7f8c', '#2aa7a4', '#54cfbd'];
+  const looks = [
+    { R: 4.7, seed: 3 },
+    { R: 3.3, seed: 6, grass: '#a4dc3a', side: '#6fb524' },
+    { R: 3.2, seed: 9, grass: '#ffc64d', side: '#e8952c', rock: '#a35a3a' },
+    { R: 3.4, seed: 12, grass: '#b98bdc', side: '#8a5cb8', rock: '#7a4a70', deep: '#5e3560' },
+    { R: 3.3, seed: 15, grass: '#c9f3ff', side: '#7fd0ee', rock: '#5b52a8', deep: '#3f3787' },
+    { R: 4.6, seed: 18, grass: '#f2fbff', side: '#a9dcf5', rock: '#5b52a8', deep: '#3f3787', drop: 1.5 }
+  ];
+  spots.forEach((p, i) => {
+    const { R, ...o } = looks[i], trees = [green, green, autumn, rose, ice, ice][i];
+    TP.island(kit, p.x, p.y, p.z, R, o);
+    for (let k = 0; k < (i % 5 ? 5 : 7); k++) { const a = Math.PI * (1.06 + k / (i % 5 ? 4 : 6) * .88), q = R * (.68 + r() * .13); TP.fir(kit, p.x + Math.cos(a) * q, p.y - .03, p.z + Math.sin(a) * q * .95, (i % 5 ? .8 : 1.15) + r() * .5, trees, i > 3); }
+    if (i < 3) { TP.mushroom(kit, p.x - R * .55, p.y, p.z + R * .4, 1.1); TP.mushroom(kit, p.x + R * .62, p.y, p.z + R * .3, .8); }
+    if (i < 4) for (let k = 0; k < 9; k++) { const a = r() * 3.1, q = R * (.5 + r() * .35); TP.flower(kit, p.x + Math.cos(a) * q, p.y - .02, p.z + Math.sin(a) * q, ['#ff7fb4', '#fff', '#ffd84a'][k % 3], 1.2); }
+    else [[-.6, .4, 1, '#ff7ad9', .15], [-.74, .22, .7, '#58f0e0', -.1], [.62, .4, 1.1, '#8f7bff', -.15], [.76, .15, .65, '#ff7ad9', .12]].forEach(([x, z, s, c, l]) => TP.crystal(shine, p.x + x * R, p.y - .05, p.z + z * R, s, c, l, x * 9));
+  });
+  /* Boss gates: two red towers */
+  { const p = spots[3]; for (const x of [-2.1, 2.1]) { kit.add(TP.ROD, '#7a4a70', { at: [p.x + x, p.y + .5, p.z + .1], scale: [.34, 1.1, .34] }).add(TP.ROD, '#d7a9e8', { at: [p.x + x, p.y + 1.05, p.z + .1], scale: [.44, .2, .44] }).add(new T.ConeGeometry(.56, .8, 18), '#e8303b', { at: [p.x + x, p.y + 1.54, p.z + .1] }).add(TP.BALL, '#ffc42e', { at: [p.x + x, p.y + 1.98, p.z + .1], scale: .1 }); } }
+  /* Summit flag */
+  { const p = spots[N], s = new T.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(.5, .2, 1.1, 0); s.lineTo(.8, .36); s.lineTo(1.1, .72); s.quadraticCurveTo(.5, .92, 0, .72); s.closePath();
+    kit.add(TP.ROD, '#c97532', { at: [p.x + 2.5, p.y + 1.1, p.z + .4], scale: [.06, 2.3, .06] }).add(new T.ExtrudeGeometry(s, { depth: .05, bevelSize: .02, bevelThickness: .02 }), '#e8303b', { at: [p.x + 2.54, p.y + 1.46, p.z + .38] }).add(TP.BALL, '#ffc42e', { at: [p.x + 2.5, p.y + 2.3, p.z + .4], scale: .11 }); }
+  /* Plank bridges winding from island to island */
+  for (let i = 0; i < N; i++) for (let k = 1; k < 15; k++) {
+    const t = k / 15, a = spots[i], b = spots[i + 1], turn = Math.sin(t * Math.PI), dir = side[i + 1] || -side[i];
+    kit.add(TP.roundBox(1.15, .14, .34, .06, 2), ['#d98a45', '#c97532', '#e6a05c'][k % 3], { at: [mix(a.x, b.x, smooth(t)) + turn * 2.9 * dir, mix(a.y, b.y - .2, t), mix(a.z, b.z, t) - 2.7 - turn * 1.1], rot: [0, dir * (t - .5) * 2.2, dir * .12] });
+  }
+  scene.add(kit.mesh(), shine.mesh({ roughness: .15, emissive: '#7a3ad0', emissiveIntensity: .45, envMapIntensity: 1.2 }));
+
+  const far = new Kit(); [[-15, 9, 12, 1], [-6, 7, 8.6, 2], [7, 7.6, 10, 3], [16, 9, 12.6, 4]].forEach(([x, w, h, s]) => TP.peak(far, x, -8.5, -18 - s, w, h, s % 2 ? '#6d98f0' : '#85abf6', '#fff', s));
+  const range = far.mesh({ roughness: 1 }); range.castShadow = range.receiveShadow = false; scene.add(range);
+  const clouds = []; for (let i = 0; i < 24; i++) { const h = -4 + i * 2.25, warm = h > 17 && h < 37, night = h >= 37; clouds.push(TP.cloud(scene, (i % 2 ? 1 : -1) * (4.6 + r() * 5.5), h, -7 + (i % 3) * 3.6, .75 + r() * .7, i + 2, warm ? '#ffe3cf' : night ? '#a79be8' : '#fff', warm ? '#ff9f88' : night ? '#3c2f9a' : '#bcdcff')); }
+  const sky = new T.Group(); scene.add(sky);
+  const stars = TP.starfield(sky, 260, 60, 34, -24), lights = TP.aurora(sky, 62, 22, 0, 3, -23);
+
+  /* The cube travels with you */
+  let burst = false, back = 9, pos = 0, view = null;
+  const show = new Show(rig, { seed: 11, auto: false, bits: 320, spin: .22, floor: { y: -2.7, r: 4.1 }, on(e, left, total) {
+    if (e !== 'count') return;
+    $('left').textContent = left ? (left === 1 ? '1 block left' : left + ' blocks left') : 'Solved!'; $('bar').style.width = (1 - left / total) * 100 + '%';
+  } });
+  show.now = 'scrub';
+
+  const C = a => a.map(c => new T.Color(c));
+  const day = [[0, '#1c8cf0', '#c9efff'], [.28, '#3b9df2', '#ffe6bd'], [.5, '#6a55c8', '#ffa56f'], [.7, '#2b1a78', '#c255a8'], [.86, '#140f4d', '#4a37a6'], [1, '#0c0a38', '#2b5f9a']].map(([p, ...c]) => [p, C(c)]);
+  const tint = [[0, '#fff1d8', '#dff1ff'], [.5, '#ffd0a0', '#ffd9d0'], [.8, '#d9ccff', '#a99bff'], [1, '#e6dcff', '#a7b8ff']].map(([p, ...c]) => [p, C(c)]);
+  const at = (list, p) => { let i = 0; while (i < list.length - 2 && p > list[i + 1][0]) i++; const [a, x] = list[i], [b, y] = list[i + 1], t = clamp((p - a) / (b - a)); return x.map((c, k) => c.clone().lerp(y[k], t)); };
+
+  /* Where are we? Each section's middle is one stop on the trail. */
+  const where = () => {
+    const y = scrollY + innerHeight / 2, mid = stops.map((s, i) => i === N ? s.offsetTop + s.offsetHeight - innerHeight / 2 : s.offsetTop + s.offsetHeight / 2);
+    if (y <= mid[0]) return 0;
+    for (let i = 0; i < N; i++) if (y < mid[i + 1]) return i + (y - mid[i]) / (mid[i + 1] - mid[i]);
+    return N;
+  };
+  const rest = f => { const i = Math.min(N - 1, Math.floor(f)), t = f - i; return i + smooth(clamp((t - .12) / .76)); };
+
+  view = TP.view($('view'), { scene, cam, max: 1.6,
+    frame(v) { v.a = v.w / v.h; v.d = Math.max(16.5, 5 / Math.tan(.2793) / v.a);
+      /* On phones the summit sits in the sky left above the sign */
+      v.end = -(document.querySelector('.top .sign').offsetHeight / innerHeight + .03) * .2867 * v.d; },
+    tick(dt, v) {
+      const goal = where(); pos = calm || dt === 0 && v.t === 0 ? goal : pos + (goal - pos) * Math.min(1, dt * 7);
+      const f = rest(pos), p = pos / N, i = Math.min(N - 1, Math.floor(f)), t = f - i, narrow = v.a < .9, k = narrow ? 0 : 1;
+      const x = mix(X[i], X[i + 1], t), y = f * STEP, wide = v.a < .9 ? 0 : clamp(.62 + (v.a - 1.05) * .95);
+      const edge = Math.max(clamp(1 - pos), clamp(pos - N + 1));
+      rig.position.set(x, y, mix(0, -1.2, clamp(f)));
+      show.scrub(clamp((p - .05) / .83));
+      const done = p > .93;
+      if (p > .885 && !burst) { show.star.visible = true; show.star.scale.setScalar(TP.backOut(clamp((p - .885) / .045)) * .95 + .001); show.star.rotation.y += dt * (2 + (p - .885) * 160); }
+      if (done && !burst && !calm) { show.burst(); burst = true; back = 0; }
+      if (burst) { back += dt; if (back > 2) { show.star.visible = true; show.star.scale.setScalar(Math.max(.001, TP.backOut(clamp((back - 2) / .6))) * 1.05); show.star.rotation.y += dt * 1.3; } }
+      if (p < .885) { burst = false; show.star.visible = false; }
+      show.update(dt); TP.drift(clouds, v.t);
+      range.position.y = y * .55; range.visible = p < .75;
+      sky.position.set(cam.position.x, y, 0); stars.material.opacity = clamp((p - .5) / .25); lights.at(v.t * (calm ? 0 : 1), smooth(clamp((p - .6) / .22)));
+      const [a, b] = at(day, p), [sun, air] = at(tint, p); $('sky').style.background = `linear-gradient(#${a.getHexString()},#${b.getHexString()})`;
+      L.d.color.copy(sun); L.h.color.copy(air); L.d.position.set(-5, 9, 7);
+      const q = show.shake ** 2 * .22, low = narrow ? mix(-2.3, p > .5 ? v.end : 1.5, edge) : mix(-.1, p > .5 ? -.75 : 1.9, edge);
+      cam.position.set(mix(x, 0, wide * .999) * k + Math.sin(v.t * 71) * q, y + 2.3 + low + Math.sin(v.t * 83) * q, v.d - 1 + (narrow ? 0 : 2.6 * clamp(1 - pos)));
+      if (narrow) cam.position.x = x;
+      cam.lookAt(narrow ? x : mix(x, 0, wide), y + low, 0);
+    } });
+
+  const links = [...$('trail').children];
+  const mark = () => { const n = Math.round(where()); $('trail').classList.toggle('end', n === N); links.forEach((a, i) => { a.className = i === n ? 'on' : i < n ? 'past' : ''; }); };
+  addEventListener('scroll', mark, { passive: true }); mark();
+  const goTo = i => { const s = stops[i], y = i === 0 ? 0 : i === N ? document.documentElement.scrollHeight : s.offsetTop + s.offsetHeight / 2 - innerHeight / 2; scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }); };
+  links.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); stop(); goTo(i); }));
+
+  /* The whole climb by itself; any touch gives it back to you */
+  let ride = 0;
+  function stop() { ride = 0; $('play').textContent = 'Solve it for me'; }
+  $('play').addEventListener('click', () => {
+    if (calm) return goTo(N);
+    const from = scrollY, t0 = performance.now(), id = ride = t0, long = 19000;
+    const move = n => { if (ride !== id) return; const t = clamp((n - t0) / long); scrollTo(0, mix(from, document.documentElement.scrollHeight - innerHeight, t < .04 ? t * t * 12.5 : t - .02 * (1 - t) / .96)); t < 1 ? requestAnimationFrame(move) : stop(); };
+    requestAnimationFrame(move);
+  });
+  ['wheel', 'touchstart', 'keydown'].forEach(e => addEventListener(e, () => ride && stop(), { passive: true }));
+  $('again').addEventListener('click', () => goTo(0));
+
+  /* Little toys on the signs */
+  const small = { dist: 7.6, lights: { area: 4 } };
+  TP.toy($('c1'), g => { const p = TP.piece([2, 1, 1], 0, 1, '#ffb75e'); g.add(p); g.rotation.set(.42, -.5, 0); return p; }, { ...small, tick(dt, v, g, p) { const t = calm ? 0 : v.t % 2.8, o = smooth(clamp((t - .7) / .8)); p.position.x = t > 1.7 ? 0 : o * o * 4.4; p.scale.setScalar(Math.max(.001, t > 1.7 ? TP.backOut(clamp((t - 1.7) / .5)) : 1 - smooth(clamp((t - 1.15) / .35)))); } });
+  TP.toy($('c2'), g => { const s = new Show(g, { dims: [2, 2, 2], seed: 4, bits: 20, auto: false, spin: 0 }); return s; }, { ...small, tick(dt, v, g, s) { const t = v.t / 1.7, n = Math.floor(t); if (!calm) s.yaw = -.6 + (n + smooth(clamp((t - n) * 1.9))) * Math.PI / 2; s.update(dt); } });
+  TP.power($('c3'), 'key');
+  TP.toy($('c4'), g => { const s = new Show(g, { dims: [2, 2, 2], twin: true, links: 2, gap: .9, palette: 'frost', seed: 6, bits: 20, tilt: .3, auto: false, spin: .6 }); s.stage.scale.setScalar(.6); return s; }, { ...small, dist: 8, tick(dt, v, g, s) { s.update(dt); } });
+  TP.start();
+}
+</script>
+</body>
+</html>
