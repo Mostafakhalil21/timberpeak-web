@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A friend invited you to Timber Peak</title>
+<meta name="description" content="Slide out every wooden block and climb 100 levels. Get Timber Peak with your friend's invite.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Timber Peak">
+<meta property="og:title" content="Your friend invited you to Timber Peak">
+<meta property="og:description" content="Slide out every wooden block and climb 100 levels.">
+<meta property="og:image" content="https://timberpeak.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1c8cf0">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:28px 18px;background:linear-gradient(#1c8cf0,#c9efff);color:#43200c;font:500 17px/1.5 "Trebuchet MS",system-ui,sans-serif;text-align:center}
+main{width:100%;max-width:420px;background:#fffaf0;border-radius:32px;padding:0 24px 26px;box-shadow:0 10px 0 #0b57a4}
+.icon{width:116px;height:116px;border-radius:30px;margin-top:-34px;box-shadow:0 7px 0 #0b57a4}
+h1{margin:18px 0 8px;font-size:30px;line-height:1.15;text-wrap:balance}
+p{margin:0 0 14px;color:#7a4a2a}
+.get{display:block;padding:15px 20px;border:0;border-radius:20px;width:100%;background:#3f9414;box-shadow:0 6px 0 #2c6d0a;color:#fff;font:700 20px/1.3 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.get:active{transform:translateY(4px);box-shadow:0 2px 0 #2c6d0a}
+.get:focus-visible,.copy:focus-visible,a:focus-visible{outline:3px solid #1c8cf0;outline-offset:3px}
+ol{margin:24px 0 18px;padding:16px 18px 16px 40px;text-align:left;background:#f6e7cd;border-radius:20px}
+li+li{margin-top:6px}
+.copy{border:2px solid #d9b98c;background:none;border-radius:16px;padding:9px 18px;font:700 16px/1.4 inherit;font-family:inherit;color:#43200c;cursor:pointer}
+small{display:block;margin-top:16px;font-size:14px;color:#7a4a2a}
+small a{color:#0b57a4}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<img class="icon" src="/apple-touch-icon.png" alt="" width="116" height="116">
+<h1 id="title">Your friend invited you to Timber Peak</h1>
+<p id="lead">Slide out every wooden block and climb 100 levels.</p>
+<a class="get" id="get" href="https://play.google.com/store/apps/details?id=com.primesoftwarestudio.timberpeak">Get it on Google Play</a>
+<p id="phone" hidden>Timber Peak is coming to iPhone soon. On an Android phone, open this link again.</p>
+<ol id="steps">
+<li>Install Timber Peak with the button above.</li>
+<li>Open it and sign in.</li>
+<li>Finish level 5. Your friend gets coins!</li>
+</ol>
+<div id="again"><p>Already installed it? Copy this link, then open Settings and Invite a friend in the game.</p>
+<button class="copy" id="copy" type="button">Copy the link</button></div>
+<small><a href="/">About the game</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></small>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const code = location.search.slice(1).split('&')[0].toUpperCase();
+if (/^[2-9A-HJ-NP-Z]{8}$/.test(code)) {
+  $('get').href += '&referrer=' + encodeURIComponent('invite=' + code);
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText('https://timberpeak.app/i/?' + code); $('copy').textContent = 'Copied'; }
+    catch { $('copy').textContent = 'Copy it from the address bar'; }
+  };
+} else {
+  $('title').textContent = 'Timber Peak';
+  $('steps').hidden = $('again').hidden = true;
+  if (code) $('lead').textContent = "This invite link isn't complete. Ask your friend to send it again.";
+}
+if (/iPhone|iPad|iPod/.test(navigator.userAgent)) { $('get').hidden = $('steps').hidden = $('again').hidden = true; $('phone').hidden = false; }
+</script>
+</body>
+</html>
